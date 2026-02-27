@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WordCard — เรียนรู้คำศัพท์</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&family=Noto+Serif+JP:wght@300;400;700&family=Playfair+Display:wght@400;700&display=swap&text=optional" rel="stylesheet">
+<style>@font-face{font-display:swap;}
+:root{
+  --bg:#0d0d14;--surface:#16161f;--surface2:#1e1e2a;--surface3:#242433;
+  --accent:#f4c842;--accent2:#ff6b6b;--accent3:#6bcbff;--accent4:#a78bfa;
+  --text:#f0eee8;--muted:#8a8a9a;--border:rgba(255,255,255,0.08);--card-h:300px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Sarabun',sans-serif;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 60% at 10% 20%,rgba(244,200,66,.07) 0%,transparent 60%),radial-gradient(ellipse 60% 50% at 90% 80%,rgba(107,203,255,.06) 0%,transparent 60%);pointer-events:none;z-index:0;}
+.app{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:32px 20px 80px;}
+header{text-align:center;margin-bottom:40px;}
+header h1{font-family:'Playfair Display',serif;font-size:clamp(1.8rem,4vw,3rem);font-weight:700;background:linear-gradient(135deg,var(--accent) 0%,#fff8dc 50%,var(--accent3) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+header p{color:var(--muted);font-size:.85rem;margin-top:6px;letter-spacing:.08em;text-transform:uppercase;}
+.lang-bar{display:flex;justify-content:center;gap:8px;margin-bottom:32px;}
+.lang-btn{padding:7px 18px;border-radius:50px;border:1.5px solid var(--border);background:var(--surface2);color:var(--muted);font-size:.85rem;font-family:'Sarabun',sans-serif;cursor:pointer;transition:all .2s;letter-spacing:.04em;}
+.lang-btn:hover{border-color:var(--accent);color:var(--accent);}
+.lang-btn.active{background:var(--accent);border-color:var(--accent);color:#0d0d14;font-weight:700;}
+.layout{display:grid;grid-template-columns:220px 1fr;gap:24px;align-items:start;}
+@media(max-width:700px){.layout{grid-template-columns:1fr;}}
+.sidebar{background:var(--surface);border:1.5px solid var(--border);border-radius:18px;padding:18px;position:sticky;top:20px;}
+/* Mobile: hide sidebar, show dropdown bar instead */
+.mobile-cat-bar{display:none;align-items:center;gap:8px;background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:10px 14px;margin-bottom:20px;position:sticky;top:8px;z-index:50;}
+.mobile-cat-bar select{flex:1;background:var(--surface2);border:1.5px solid var(--border);border-radius:9px;color:var(--text);font-family:'Sarabun',sans-serif;font-size:.9rem;padding:7px 10px;outline:none;cursor:pointer;}
+.mobile-cat-bar select:focus{border-color:var(--accent);}
+.mobile-cat-bar .add-cat-input{width:110px;background:var(--surface2);border:1.5px solid var(--border);border-radius:8px;color:var(--text);font-size:.82rem;font-family:'Sarabun',sans-serif;padding:7px 9px;outline:none;}
+.mobile-cat-bar .add-cat-input:focus{border-color:var(--accent4);}
+.mobile-cat-bar .add-cat-btn{width:30px;height:30px;border-radius:8px;border:1.5px solid rgba(167,139,250,.3);background:transparent;color:var(--accent4);font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+@media(max-width:700px){
+  .sidebar{display:none;}
+  .mobile-cat-bar{display:flex;}
+}
+.sidebar-title{font-size:.68rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:12px;}
+.cat-list{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;}
+.cat-item{display:flex;align-items:center;justify-content:space-between;padding:7px 10px;border-radius:8px;cursor:pointer;font-size:.88rem;transition:background .15s;border:1.5px solid transparent;gap:6px;}
+.cat-item:hover{background:var(--surface2);}
+.cat-item.active{background:rgba(244,200,66,.1);border-color:rgba(244,200,66,.3);color:var(--accent);}
+.cat-item .cat-count{font-size:.7rem;color:var(--muted);background:var(--surface2);border-radius:20px;padding:1px 7px;flex-shrink:0;}
+.cat-item.active .cat-count{background:rgba(244,200,66,.15);}
+.cat-del{opacity:0;font-size:.75rem;color:var(--muted);cursor:pointer;flex-shrink:0;transition:opacity .15s;}
+.cat-item:hover .cat-del{opacity:1;}
+.cat-del:hover{color:var(--accent2);}
+.add-cat-row{display:flex;gap:6px;}
+.add-cat-input{flex:1;background:var(--surface2);border:1.5px solid var(--border);border-radius:8px;color:var(--text);font-size:.82rem;font-family:'Sarabun',sans-serif;padding:7px 9px;outline:none;min-width:0;}
+.add-cat-input:focus{border-color:var(--accent4);}
+.add-cat-btn{width:30px;height:30px;border-radius:8px;border:1.5px solid rgba(167,139,250,.3);background:transparent;color:var(--accent4);font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s;}
+.add-cat-btn:hover{background:rgba(167,139,250,.1);}
+.card-stage{perspective:1200px;margin-bottom:28px;}
+.flashcard{width:100%;height:var(--card-h);position:relative;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.4,0,.2,1);cursor:pointer;will-change:transform;}
+.flashcard.flipped{transform:rotateY(180deg);}
+.card-face{position:absolute;inset:0;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;backface-visibility:hidden;border:1.5px solid var(--border);padding:28px;}
+.card-front{background:linear-gradient(145deg,var(--surface) 0%,#1a1a26 100%);box-shadow:0 20px 50px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.05);}
+.card-back{background:linear-gradient(145deg,#1a1a30 0%,var(--surface2) 100%);transform:rotateY(180deg);box-shadow:0 20px 50px rgba(0,0,0,.5);}
+.card-badge{position:absolute;top:16px;left:18px;font-size:.65rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);font-weight:700;}
+.card-counter{position:absolute;bottom:16px;right:18px;font-size:.72rem;color:var(--muted);}
+.card-word{font-size:clamp(2rem,7vw,4rem);font-weight:700;text-align:center;line-height:1.1;}
+.card-word.ja{font-family:'Noto Serif JP',serif;font-weight:400;}
+.card-front .card-word{color:var(--accent);}
+.card-back .card-word{color:var(--accent3);}
+.flip-hint{position:absolute;bottom:16px;left:18px;font-size:.7rem;color:var(--muted);letter-spacing:.08em;}
+.progress-bar{height:3px;background:var(--surface2);border-radius:3px;margin-bottom:28px;overflow:hidden;}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent3),var(--accent));border-radius:3px;transition:width .4s ease;}
+.controls{display:flex;justify-content:center;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap;}
+.controls-voice{display:flex;justify-content:center;margin-bottom:20px;}
+.controls-voice .btn-voice-settings{width:100%;justify-content:center;border-radius:12px;}
+.btn{display:flex;align-items:center;gap:7px;padding:10px 20px;border-radius:50px;border:1.5px solid var(--border);background:var(--surface2);color:var(--text);font-size:.88rem;font-family:'Sarabun',sans-serif;cursor:pointer;transition:transform .2s,box-shadow .2s,background .2s,border-color .2s,color .2s;font-weight:500;}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.3);}
+.btn:active{transform:translateY(0);}
+.btn-prev:hover{background:rgba(107,203,255,.08);border-color:var(--accent3);color:var(--accent3);}
+.btn-next:hover{background:rgba(244,200,66,.08);border-color:var(--accent);color:var(--accent);}
+.btn-speak{border-color:rgba(255,107,107,.3);}
+.btn-speak:hover{background:rgba(255,107,107,.08);border-color:var(--accent2);color:var(--accent2);}
+.btn-speak.speaking{animation:pulse 1s ease-in-out infinite;}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,107,107,.4);}50%{box-shadow:0 0 0 8px rgba(255,107,107,0);}}
+.btn-voice-settings{border-color:rgba(167,139,250,.3);}
+.btn-voice-settings:hover,.btn-voice-settings.active{background:rgba(167,139,250,.1);border-color:var(--accent4);color:var(--accent4);}
+/* VOICE PANEL */
+.voice-panel{background:var(--surface);border:1.5px solid rgba(167,139,250,.25);border-radius:16px;padding:20px;margin-bottom:24px;display:none;}
+.voice-panel.open{display:block;animation:slideDown .2s ease;}
+@keyframes slideDown{from{opacity:0;transform:translateY(-8px);}to{opacity:1;transform:translateY(0);}}
+.vp-title{font-size:.68rem;letter-spacing:.15em;text-transform:uppercase;color:var(--accent4);font-weight:700;margin-bottom:16px;}
+.vp-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+@media(max-width:560px){.vp-grid{grid-template-columns:1fr;}}
+.vp-group{display:flex;flex-direction:column;gap:8px;}
+.vp-label{font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700;}
+.vp-select{background:var(--surface2);border:1.5px solid var(--border);border-radius:9px;color:var(--text);font-family:'Sarabun',sans-serif;font-size:.85rem;padding:8px 11px;outline:none;cursor:pointer;width:100%;}
+.vp-select:focus{border-color:var(--accent4);}
+.vp-voice-list{max-height:170px;overflow-y:auto;display:flex;flex-direction:column;gap:3px;scrollbar-width:thin;}
+.vp-voice-item{padding:7px 10px;border-radius:8px;cursor:pointer;font-size:.82rem;border:1.5px solid transparent;transition:all .15s;display:flex;justify-content:space-between;align-items:center;gap:6px;}
+.vp-voice-item:hover{background:var(--surface2);}
+.vp-voice-item.active{background:rgba(167,139,250,.12);border-color:rgba(167,139,250,.3);color:var(--accent4);}
+.vp-voice-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.vp-voice-lang{font-size:.64rem;color:var(--muted);background:var(--surface2);border-radius:10px;padding:1px 6px;flex-shrink:0;}
+.vp-slider-group{display:flex;flex-direction:column;gap:12px;}
+.vp-slider-row{display:flex;align-items:center;gap:10px;}
+.vp-slider{flex:1;-webkit-appearance:none;appearance:none;height:4px;border-radius:4px;background:var(--surface3);outline:none;cursor:pointer;}
+.vp-slider::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--accent4);cursor:pointer;border:2px solid var(--bg);transition:transform .15s;}
+.vp-slider::-webkit-slider-thumb:hover{transform:scale(1.2);}
+.vp-val{font-size:.8rem;color:var(--accent4);min-width:34px;text-align:right;font-weight:600;}
+.vp-actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;}
+.vp-btn{padding:7px 16px;border-radius:50px;border:1.5px solid rgba(167,139,250,.3);background:transparent;color:var(--accent4);font-family:'Sarabun',sans-serif;font-size:.82rem;cursor:pointer;transition:all .2s;}
+.vp-btn:hover{background:rgba(167,139,250,.1);}
+/* TABS */
+.tab-bar{display:flex;gap:0;margin-bottom:18px;background:var(--surface);border-radius:12px;padding:4px;border:1.5px solid var(--border);}
+.tab-btn{flex:1;padding:9px;border-radius:9px;border:none;background:transparent;color:var(--muted);font-family:'Sarabun',sans-serif;font-size:.85rem;cursor:pointer;transition:all .2s;font-weight:500;}
+.tab-btn.active{background:var(--surface3);color:var(--text);}
+.add-panel{background:var(--surface);border:1.5px solid var(--border);border-radius:18px;padding:20px;margin-bottom:28px;display:none;}
+.add-panel.visible{display:block;}
+.bulk-text-area{width:100%;min-height:160px;background:var(--surface2);border:1.5px solid var(--border);border-radius:12px;color:var(--text);font-size:.9rem;font-family:'Sarabun',monospace;padding:12px;outline:none;resize:vertical;line-height:1.7;transition:border-color .2s;}
+.bulk-text-area:focus{border-color:var(--accent);}
+.bulk-text-hint{font-size:.75rem;color:var(--muted);margin-top:8px;margin-bottom:14px;line-height:1.6;}
+.bulk-text-hint code{background:var(--surface3);border-radius:4px;padding:1px 5px;font-size:.73rem;color:var(--accent3);}
+/* BULK ROWS */
+.bulk-header{display:grid;grid-template-columns:1fr 1fr 1fr 36px 36px;gap:8px;margin-bottom:8px;}
+.bulk-header span{font-size:.68rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);font-weight:700;}
+.bulk-header .en-hdr{color:var(--accent);font-weight:800;}
+.bulk-rows{display:flex;flex-direction:column;gap:7px;margin-bottom:12px;}
+.bulk-row{display:grid;grid-template-columns:1fr 1fr 1fr 36px 36px;gap:8px;align-items:start;animation:rowIn .2s ease;}
+@keyframes rowIn{from{opacity:0;transform:translateY(-5px);}to{opacity:1;transform:translateY(0);}}
+.input-cell{position:relative;}
+.input-cell input{width:100%;background:var(--surface2);border:1.5px solid var(--border);border-radius:9px;color:var(--text);font-size:.9rem;font-family:'Sarabun','Noto Serif JP',sans-serif;padding:8px 11px;outline:none;transition:border-color .2s;}
+.input-cell input:focus{border-color:var(--accent);}
+.input-cell input.ja{font-family:'Noto Serif JP',serif;}
+.input-cell input.auto-filled{border-color:rgba(107,203,255,.5);background:rgba(107,203,255,.05);transition:all .3s;}
+.en-cell input{border-color:rgba(244,200,66,.25);}
+.en-cell input:focus{border-color:var(--accent);}
+.btn-tr-row{width:34px;height:36px;border-radius:8px;border:1.5px solid rgba(107,203,255,.3);background:transparent;color:var(--accent3);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.8rem;transition:all .2s;flex-shrink:0;}
+.btn-tr-row:hover{background:rgba(107,203,255,.1);border-color:var(--accent3);}
+.btn-tr-row.loading{pointer-events:none;opacity:.6;}
+.btn-tr-row.loading span{display:none;}
+.btn-tr-row.loading::after{content:'';display:block;width:13px;height:13px;border:2px solid rgba(107,203,255,.3);border-top-color:var(--accent3);border-radius:50%;animation:spin .7s linear infinite;}
+.btn-row-remove{width:34px;height:36px;border-radius:8px;border:1.5px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.85rem;transition:all .2s;flex-shrink:0;}
+.btn-row-remove:hover{border-color:var(--accent2);color:var(--accent2);background:rgba(255,107,107,.07);}
+/* AUTOCOMPLETE */
+.autocomplete-list{position:absolute;top:calc(100% + 3px);left:0;right:0;background:#1c1c2e;border:1.5px solid rgba(244,200,66,.25);border-radius:10px;z-index:100;box-shadow:0 14px 40px rgba(0,0,0,.6);display:none;max-height:240px;overflow-y:auto;}
+.autocomplete-list.visible{display:block;}
+.ac-section{font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding:8px 11px 4px;border-bottom:1px solid var(--border);}
+.ac-item{padding:8px 11px;cursor:pointer;display:flex;flex-direction:column;gap:3px;border-bottom:1px solid var(--border);transition:background .12s;}
+.ac-item:last-child{border-bottom:none;}
+.ac-item:hover,.ac-item.focused{background:rgba(244,200,66,.09);}
+.ac-main{color:var(--accent);font-weight:600;font-size:.88rem;}
+.ac-main mark{background:none;color:#fff;font-weight:800;text-decoration:underline;}
+.ac-sub{color:var(--muted);font-size:.74rem;}
+.ac-loading{padding:10px 11px;font-size:.82rem;color:var(--muted);display:flex;align-items:center;gap:7px;}
+.ac-loading::before{content:'';width:12px;height:12px;border:2px solid var(--muted);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.panel-footer{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.cat-select{flex:1;min-width:120px;background:var(--surface2);border:1.5px solid var(--border);border-radius:9px;color:var(--text);font-family:'Sarabun',sans-serif;font-size:.85rem;padding:8px 11px;outline:none;cursor:pointer;}
+.cat-select:focus{border-color:var(--accent4);}
+.btn-add-row{padding:9px 16px;border-radius:9px;border:1.5px dashed rgba(107,203,255,.3);background:transparent;color:var(--accent3);font-family:'Sarabun',sans-serif;font-size:.85rem;cursor:pointer;transition:all .2s;white-space:nowrap;}
+.btn-add-row:hover{background:rgba(107,203,255,.06);border-color:var(--accent3);}
+.btn-tr-all{padding:9px 16px;border-radius:9px;border:1.5px solid rgba(107,203,255,.3);background:transparent;color:var(--accent3);font-family:'Sarabun',sans-serif;font-size:.85rem;cursor:pointer;transition:all .2s;white-space:nowrap;}
+.btn-tr-all:hover{background:rgba(107,203,255,.07);border-color:var(--accent3);}
+.btn-save-all{flex:2;padding:9px 20px;border-radius:9px;border:none;background:var(--accent);color:#0d0d14;font-family:'Sarabun',sans-serif;font-size:.9rem;font-weight:700;cursor:pointer;transition:all .2s;white-space:nowrap;}
+.btn-save-all:hover{background:#f9d767;transform:translateY(-1px);}
+/* SECTION TITLE */
+.section-title{font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-bottom:12px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+.section-title .count-pill{background:var(--surface2);border-radius:20px;padding:2px 9px;font-size:.68rem;}
+.btn-select-mode{padding:5px 14px;border-radius:50px;border:1.5px solid rgba(244,200,66,.3);background:transparent;color:var(--accent);font-family:'Sarabun',sans-serif;font-size:.75rem;cursor:pointer;transition:all .2s;white-space:nowrap;}
+.btn-select-mode:hover{background:rgba(244,200,66,.07);}
+.btn-select-mode.active{background:rgba(244,200,66,.12);}
+/* MULTI-SELECT TOOLBAR */
+.ms-toolbar{background:rgba(244,200,66,.05);border:1.5px solid rgba(244,200,66,.2);border-radius:13px;padding:10px 14px;margin-bottom:12px;display:none;align-items:center;gap:8px;flex-wrap:wrap;}
+.ms-toolbar.visible{display:flex;animation:slideDown .2s ease;}
+.ms-info{font-size:.83rem;color:var(--accent);font-weight:700;flex:1;min-width:80px;}
+.ms-btn{padding:6px 14px;border-radius:50px;font-family:'Sarabun',sans-serif;font-size:.78rem;cursor:pointer;transition:all .15s;white-space:nowrap;border:1.5px solid;}
+.ms-btn-all{border-color:rgba(107,203,255,.3);background:transparent;color:var(--accent3);}
+.ms-btn-all:hover{background:rgba(107,203,255,.08);}
+.ms-btn-none{border-color:var(--border);background:transparent;color:var(--muted);}
+.ms-btn-none:hover{background:var(--surface2);}
+.ms-cat-pick{background:var(--surface2);border:1.5px solid rgba(244,200,66,.25);border-radius:9px;color:var(--text);font-family:'Sarabun',sans-serif;font-size:.8rem;padding:6px 10px;outline:none;cursor:pointer;}
+.ms-cat-pick:focus{border-color:var(--accent);}
+.ms-btn-assign{border-color:var(--accent);background:var(--accent);color:#0d0d14;font-weight:700;}
+.ms-btn-assign:hover{background:#f9d767;}
+.ms-btn-delete{border-color:rgba(255,107,107,.4);background:rgba(255,107,107,.08);color:var(--accent2);font-weight:700;}
+.ms-btn-delete:hover{background:rgba(255,107,107,.2);border-color:var(--accent2);}
+.ms-btn-close{border-color:rgba(255,107,107,.3);background:transparent;color:var(--accent2);}
+.ms-btn-close:hover{background:rgba(255,107,107,.07);}
+/* CARD LIST */
+.card-list{display:flex;flex-direction:column;gap:8px;}
+.card-item{background:var(--surface);border:1.5px solid var(--border);border-radius:13px;padding:12px 16px;display:flex;align-items:center;gap:12px;transition:border-color .2s,background .2s;animation:slideIn .25s ease;}
+@keyframes slideIn{from{opacity:0;transform:translateY(-6px);}to{opacity:1;transform:translateY(0);}}
+.card-item:hover{border-color:rgba(244,200,66,.18);background:var(--surface2);}
+.card-item.selected{border-color:rgba(244,200,66,.45);background:rgba(244,200,66,.04);}
+.card-cb{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--border);background:var(--surface2);cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s;font-size:.7rem;}
+.card-cb:hover{border-color:var(--accent);}
+.card-cb.checked{background:var(--accent);border-color:var(--accent);color:#0d0d14;font-weight:900;}
+.card-item-words{flex:1;display:flex;gap:16px;flex-wrap:wrap;align-items:center;min-width:0;}
+.word-chip{display:flex;flex-direction:column;gap:1px;min-width:0;}
+.word-chip .lbl{font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);}
+.word-chip .val{font-size:.95rem;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px;}
+.word-chip.ja .val{font-family:'Noto Serif JP',serif;font-weight:400;}
+.cat-tag{font-size:.68rem;background:rgba(167,139,250,.12);border:1px solid rgba(167,139,250,.25);color:var(--accent4);border-radius:20px;padding:1px 8px;white-space:nowrap;flex-shrink:0;}
+.card-actions{display:flex;gap:6px;flex-shrink:0;}
+.btn-icon{width:33px;height:33px;border-radius:8px;border:1.5px solid var(--border);background:var(--surface2);color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.9rem;transition:all .2s;}
+.btn-edit:hover{border-color:var(--accent);color:var(--accent);}
+.btn-delete:hover{border-color:var(--accent2);color:var(--accent2);background:rgba(255,107,107,.08);}
+.empty-state{text-align:center;padding:36px;color:var(--muted);}
+.empty-state .icon{font-size:2.5rem;margin-bottom:10px;}
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(8px);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .25s;}
+.modal-overlay.open{opacity:1;pointer-events:all;}
+.modal{background:var(--surface);border:1.5px solid rgba(244,200,66,.2);border-radius:22px;padding:28px;width:100%;max-width:430px;transform:translateY(16px);transition:transform .25s;max-height:90vh;overflow-y:auto;}
+.modal-overlay.open .modal{transform:translateY(0);}
+.modal h3{font-size:1.1rem;font-weight:700;margin-bottom:20px;color:var(--accent);}
+.input-wrap{display:flex;flex-direction:column;gap:5px;margin-bottom:10px;}
+.input-wrap label{font-size:.67rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700;}
+.input-wrap input,.input-wrap select{background:var(--surface2);border:1.5px solid var(--border);border-radius:9px;color:var(--text);font-size:.95rem;font-family:'Sarabun','Noto Serif JP',sans-serif;padding:9px 12px;outline:none;transition:border-color .2s;width:100%;}
+.input-wrap input:focus,.input-wrap select:focus{border-color:var(--accent);}
+.modal-actions{display:flex;gap:10px;margin-top:18px;}
+.btn-save{flex:1;background:var(--accent);border:none;color:#0d0d14;font-weight:700;}
+.btn-save:hover{background:#f9d767;}
+.btn-cancel{flex:1;border-color:var(--border);}
+/* EXPORT/IMPORT */
+.data-bar{display:flex;gap:8px;justify-content:flex-end;margin-bottom:16px;flex-wrap:wrap;}
+.btn-data{padding:6px 14px;border-radius:50px;font-family:'Sarabun',sans-serif;font-size:.76rem;cursor:pointer;transition:all .15s;white-space:nowrap;border:1.5px solid;}
+.btn-export{border-color:rgba(107,203,255,.3);background:transparent;color:var(--accent3);}
+.btn-export:hover{background:rgba(107,203,255,.08);}
+.btn-import-json{border-color:rgba(167,139,250,.3);background:transparent;color:var(--accent4);}
+.btn-import-json:hover{background:rgba(167,139,250,.08);}
+/* SEARCH BAR */
+.search-row{display:flex;gap:8px;align-items:center;margin-bottom:14px;}
+.search-input{flex:1;background:var(--surface2);border:1.5px solid var(--border);border-radius:50px;color:var(--text);font-family:'Sarabun',sans-serif;font-size:.88rem;padding:8px 16px;outline:none;transition:border-color .2s;}
+.search-input:focus{border-color:var(--accent3);}
+.search-input::placeholder{color:var(--muted);}
+.btn-shuffle{padding:8px 16px;border-radius:50px;border:1.5px solid rgba(107,203,255,.3);background:transparent;color:var(--accent3);font-family:'Sarabun',sans-serif;font-size:.83rem;cursor:pointer;transition:all .2s;white-space:nowrap;}
+.btn-shuffle:hover{background:rgba(107,203,255,.08);}
+.btn-shuffle.active{background:rgba(107,203,255,.15);border-color:var(--accent3);}
+/* CARD EDIT BUTTON */
+.card-edit-btn{position:absolute;top:14px;right:18px;width:28px;height:28px;border-radius:8px;border:1.5px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.8rem;transition:all .2s;z-index:10;}
+.card-edit-btn:hover{border-color:var(--accent);color:var(--accent);background:rgba(244,200,66,.1);}
+/* Swipe hint on mobile */
+@media(max-width:700px){.flip-hint{display:none;}.swipe-hint{display:block !important;}}
+.swipe-hint{display:none;position:absolute;bottom:14px;left:50%;transform:translateX(-50%);font-size:.65rem;color:var(--muted);white-space:nowrap;letter-spacing:.06em;}
+/* SEARCH HIGHLIGHT in list */
+mark{background:rgba(244,200,66,.25);color:var(--accent);border-radius:2px;padding:0 2px;}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(70px);background:var(--surface2);border:1.5px solid var(--accent);border-radius:50px;padding:10px 22px;font-size:.88rem;color:var(--accent);z-index:300;transition:transform .3s;pointer-events:none;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+<div class="app">
+
+<header>
+  <h1>✦ WordCard</h1>
+  <p>เรียนรู้คำศัพท์ 3 ภาษา</p>
+</header>
+
+<div class="lang-bar">
+  <button class="lang-btn active" data-lang="th" onclick="setLang('th')">🇹🇭 ไทย</button>
+  <button class="lang-btn" data-lang="en" onclick="setLang('en')">🇬🇧 English</button>
+  <button class="lang-btn" data-lang="ja" onclick="setLang('ja')">🇯🇵 日本語</button>
+</div>
+
+<div class="mobile-cat-bar">
+  <span style="font-size:.7rem;color:var(--muted);white-space:nowrap;">📂</span>
+  <select id="mobileCatSelect" onchange="selectCat(this.value||null)">
+    <option value="">🗂 ทั้งหมด</option>
+  </select>
+  <input class="add-cat-input" id="newCatInputMobile" placeholder="หมวดใหม่..." onkeydown="if(event.key==='Enter')addCategoryMobile()"/>
+  <button class="add-cat-btn" onclick="addCategoryMobile()" title="เพิ่มหมวด">+</button>
+</div>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-title">📂 หมวดหมู่</div>
+    <div class="cat-list" id="catList"></div>
+    <div class="add-cat-row">
+      <input class="add-cat-input" id="newCatInput" placeholder="หมวดใหม่..." onkeydown="if(event.key==='Enter')addCategory()"/>
+      <button class="add-cat-btn" onclick="addCategory()" title="เพิ่มหมวด">+</button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="card-stage">
+      <div class="flashcard" id="flashcard" onclick="flipCard()">
+        <div class="card-face card-front">
+          <span class="card-badge" id="frontBadge">ภาษาไทย</span>
+          <div class="cat-tag" id="frontCatTag" style="position:absolute;top:14px;left:50%;transform:translateX(-50%);display:none;white-space:nowrap;"></div>
+          <button class="card-edit-btn" id="cardEditBtn" onclick="event.stopPropagation();editCurrentCard()" title="แก้ไขการ์ดนี้">✏️</button>
+          <div class="card-word" id="frontWord">—</div>
+          <span class="flip-hint">คลิกเพื่อดูคำแปล</span>
+          <span class="swipe-hint">← ปัด / แตะเพื่อพลิก →</span>
+          <span class="card-counter" id="cardCounter">0 / 0</span>
+        </div>
+        <div class="card-face card-back">
+          <span class="card-badge">คำแปล</span>
+          <div class="card-word" id="backWord1" style="font-size:1.8rem;color:var(--accent);margin-bottom:6px;"></div>
+          <div class="card-word" id="backWord2" style="font-size:1.6rem;color:var(--accent3);"></div>
+          <span class="flip-hint">คลิกเพื่อกลับ</span>
+          <span class="card-counter" id="cardCounter2"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+    <div class="controls">
+      <button class="btn btn-prev" onclick="prevCard()">← ก่อนหน้า</button>
+      <button class="btn btn-speak" id="speakBtn" onclick="speakCard()">🔊 ฟังเสียง</button>
+      <button class="btn btn-next" onclick="nextCard()">ถัดไป →</button>
+    </div>
+
+    <div class="controls-voice">
+      <button class="btn btn-voice-settings" id="voiceSettingsBtn" onclick="toggleVoicePanel()">🎙 ตั้งค่าเสียง</button>
+    </div>
+
+    <!-- VOICE SETTINGS PANEL -->
+    <div class="voice-panel" id="voicePanel">
+      <div class="vp-title">🎙 ตั้งค่าเสียงพูด</div>
+      <div class="vp-grid">
+        <div class="vp-group">
+          <div class="vp-label">เลือกภาษา</div>
+          <select class="vp-select" id="vpLangFilter" onchange="renderVoiceList()">
+            <option value="th">🇹🇭 ภาษาไทย</option>
+            <option value="en">🇬🇧 English</option>
+            <option value="ja">🇯🇵 日本語</option>
+          </select>
+          <div class="vp-label" style="margin-top:8px;">รายการเสียง</div>
+          <div class="vp-voice-list" id="voiceList"><div style="color:var(--muted);font-size:.8rem;padding:8px;">กำลังโหลด...</div></div>
+        </div>
+        <div class="vp-group">
+          <div class="vp-slider-group">
+            <div>
+              <div class="vp-label" style="margin-bottom:8px;">⚡ ความเร็ว</div>
+              <div class="vp-slider-row">
+                <input type="range" class="vp-slider" id="speedSlider" min="0.5" max="2" step="0.05" value="0.85" oninput="onSpeedInput()">
+                <span class="vp-val" id="speedVal">0.85×</span>
+              </div>
+            </div>
+            <div>
+              <div class="vp-label" style="margin-bottom:8px;">🎵 Pitch</div>
+              <div class="vp-slider-row">
+                <input type="range" class="vp-slider" id="pitchSlider" min="0.5" max="2" step="0.05" value="1" oninput="onPitchInput()">
+                <span class="vp-val" id="pitchVal">1.00×</span>
+              </div>
+            </div>
+          </div>
+          <div class="vp-actions">
+            <button class="vp-btn" onclick="testVoice()">▶ ทดสอบ</button>
+            <button class="vp-btn" onclick="resetVoiceSettings()">↺ รีเซ็ต</button>
+          </div>
+          <div id="vpSelectedInfo" style="margin-top:12px;font-size:.75rem;color:var(--muted);line-height:1.6;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADD TABS -->
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="switchTab('text')">📋 วางข้อความ</button>
+      <button class="tab-btn" onclick="switchTab('row')">➕ เพิ่มทีละแถว</button>
+    </div>
+
+    <!-- TAB: BULK TEXT -->
+    <div class="add-panel visible" id="panel-text">
+      <textarea class="bulk-text-area" id="bulkText" placeholder="วางข้อความที่นี่...&#10;รองรับรูปแบบ:&#10;1 ความยั่งยืน Sustainability 持続可能性&#10;หรือ: แมว&#9;Cat&#9;猫 (ねこ)"></textarea>
+      <div class="bulk-text-hint">รองรับ <code>Tab</code> คั่น, ช่องว่างคั่น, หรือมีเลขนำหน้า</div>
+      <div class="panel-footer">
+        <select class="cat-select" id="textCatSelect"><option value="">— เลือกหมวดหมู่ —</option></select>
+        <button class="btn-save-all" onclick="importText()">📥 นำเข้าทั้งหมด</button>
+      </div>
+    </div>
+
+    <!-- TAB: BULK ROWS -->
+    <div class="add-panel" id="panel-row">
+      <div class="bulk-header">
+        <span>🇹🇭 ไทย</span>
+        <span class="en-hdr">🇬🇧 English ✦</span>
+        <span>🇯🇵 日本語</span>
+        <span title="แปล">🤖</span>
+        <span>✕</span>
+      </div>
+      <div class="bulk-rows" id="bulkRows"></div>
+      <div class="panel-footer">
+        <select class="cat-select" id="rowCatSelect"><option value="">— เลือกหมวดหมู่ —</option></select>
+        <button class="btn-add-row" onclick="addBulkRow()">+ แถว</button>
+        <button class="btn-tr-all" onclick="translateAllRows()">🤖 แปลทั้งหมด</button>
+        <button class="btn-save-all" onclick="saveAllRows()">💾 บันทึก</button>
+      </div>
+    </div>
+
+    <!-- SEARCH + SHUFFLE -->
+    <div class="search-row">
+      <input class="search-input" id="searchInput" placeholder="🔍 ค้นหาคำศัพท์..." oninput="onSearch(this.value.trim())"/>
+      <button class="btn-shuffle" id="shuffleBtn" onclick="toggleShuffle()">🔀 สุ่ม</button>
+    </div>
+
+    <!-- CARD LIST -->
+    <div class="section-title">
+      <span>✦ คำศัพท์ <span class="count-pill" id="listCount">0</span></span>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <button class="btn-select-mode" id="selectModeBtn" onclick="toggleSelectMode()">☑ เลือกหลายคำ</button>
+        <button class="btn-data btn-export" onclick="exportData()">⬇ Export</button>
+        <button class="btn-data btn-import-json" onclick="document.getElementById('importFileInput').click()">⬆ Import</button>
+        <input type="file" id="importFileInput" accept=".json" style="display:none" onchange="importData(event)"/>
+      </div>
+    </div>
+
+    <div class="ms-toolbar" id="msToolbar">
+      <span class="ms-info" id="msInfo">เลือก 0 คำ</span>
+      <button class="ms-btn ms-btn-all" onclick="selectAll()">เลือกทั้งหมด</button>
+      <button class="ms-btn ms-btn-none" onclick="selectNone()">ยกเลิกทั้งหมด</button>
+      <select class="ms-cat-pick" id="msCatPick"><option value="">— เลือกหมวด —</option></select>
+      <button class="ms-btn ms-btn-assign" onclick="assignCategory()">📂 กำหนดหมวด</button>
+      <button class="ms-btn ms-btn-delete" onclick="deleteSelected()">🗑️ ลบที่เลือก</button>
+      <button class="ms-btn ms-btn-close" onclick="toggleSelectMode()">✕ ปิด</button>
+    </div>
+
+    <div class="card-list" id="cardList"></div>
+  </div>
+</div>
+</div>
+
+<!-- EDIT MODAL -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal">
+    <h3>✏️ แก้ไขคำศัพท์</h3>
+    <input type="hidden" id="editId"/>
+    <div class="input-wrap"><label>🇹🇭 ภาษาไทย</label><input id="editTh"/></div>
+    <div class="input-wrap"><label>🇬🇧 English</label><input id="editEn"/></div>
+    <div class="input-wrap"><label>🇯🇵 日本語</label><input id="editJa"/></div>
+    <div class="input-wrap"><label>📂 หมวดหมู่</label><select id="editCat"></select></div>
+    <div class="modal-actions">
+      <button class="btn btn-cancel" onclick="closeModal()">ยกเลิก</button>
+      <button class="btn btn-save" onclick="saveEdit()">บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// DOM helper — used before cache is ready
+const $ = id => document.getElementById(id);
+
+// ============================================================
+// STORAGE — debounced saves to avoid thrashing localStorage
+// ============================================================
+const LS_CARDS='wordcard_cards', LS_CATS='wordcard_categories', LS_VOICE='wordcard_voice';
+const DEFAULT_CARDS=[
+  {id:1,th:'แมว',en:'Cat',ja:'猫 (ねこ)',category:''},
+  {id:2,th:'สุนัข',en:'Dog',ja:'犬 (いぬ)',category:''},
+  {id:3,th:'บ้าน',en:'House',ja:'家 (いえ)',category:''},
+  {id:4,th:'น้ำ',en:'Water',ja:'水 (みず)',category:''},
+  {id:5,th:'ดอกไม้',en:'Flower',ja:'花 (はな)',category:''},
+];
+const lsParse=(k,fb)=>{try{const d=localStorage.getItem(k);return d?JSON.parse(d):fb();}catch(e){return fb();}};
+const lsSet=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+
+// Debounced save — batches rapid writes into one per 300ms
+let _saveTimer=null;
+function scheduleSave(){clearTimeout(_saveTimer);_saveTimer=setTimeout(()=>lsSet(LS_CARDS,cards),300);}
+
+// ============================================================
+// STATE
+// ============================================================
+let cards      = lsParse(LS_CARDS,()=>JSON.parse(JSON.stringify(DEFAULT_CARDS)));
+let categories = lsParse(LS_CATS,()=>[]);
+let voicePrefs = lsParse(LS_VOICE,()=>({th:null,en:null,ja:null}));
+let activeCat  = null;
+let currentIdx = 0;
+let currentLang= 'th';
+let isFlipped  = false;
+let rowCount   = 0;
+let selectMode = false;
+let selectedIds= new Set();
+let shuffleMode= false;
+let shuffleOrder=[];
+let searchQuery='';
+let allVoices  = [];
+const acTimers ={};
+const acCache  ={};
+const translateTimers={};
+
+// Pre-built lookup maps for O(1) access
+let cardById = new Map();   // id → card object
+let catCounts= new Map();   // catName → count
+function rebuildMaps(){
+  cardById.clear(); catCounts.clear();
+  catCounts.set(null, cards.length);
+  cards.forEach(c=>{
+    cardById.set(c.id,c);
+    if(c.category) catCounts.set(c.category,(catCounts.get(c.category)||0)+1);
+  });
+}
+
+const langNames ={th:'ภาษาไทย',en:'English',ja:'日本語'};
+const langCodes ={th:'th-TH',en:'en-US',ja:'ja-JP'};
+const langOrders={th:['th','en','ja'],en:['en','th','ja'],ja:['ja','th','en']};
+
+// ============================================================
+// VIEW — computed once per action, cached for the frame
+// ============================================================
+let _viewCache=null; // invalidated whenever cards/activeCat/search/shuffle changes
+function invalidateView(){_viewCache=null;}
+function viewCards(){
+  if(_viewCache)return _viewCache;
+  let base=activeCat?cards.filter(c=>c.category===activeCat):cards;
+  if(searchQuery){
+    const q=searchQuery.toLowerCase();
+    base=base.filter(c=>(c.th||'').toLowerCase().includes(q)
+                      ||(c.en||'').toLowerCase().includes(q)
+                      ||(c.ja||'').toLowerCase().includes(q));
+  }
+  if(shuffleMode&&shuffleOrder.length){
+    const baseMap=new Map(base.map(c=>[c.id,c]));
+    const ordered=shuffleOrder.reduce((a,id)=>{const c=baseMap.get(id);if(c)a.push(c);return a;},[]);
+    // append any cards not yet in shuffleOrder
+    base.forEach(c=>{if(!shuffleOrder.includes(c.id))ordered.push(c);});
+    _viewCache=ordered;
+  } else {
+    _viewCache=base;
+  }
+  return _viewCache;
+}
+
+// ============================================================
+// HTML ESCAPE
+// ============================================================
+const _escMap={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'};
+function esc(s){return String(s||'').replace(/[&<>"]/g,c=>_escMap[c]);}
+
+// ============================================================
+// NEXT ID — O(1) using running max
+// ============================================================
+let _maxId=cards.reduce((m,c)=>Math.max(m,c.id),0);
+function nextId(){return ++_maxId;}
+
+// ============================================================
+// TABS — use $ directly (safe since DOM is already parsed)
+// ============================================================
+function switchTab(tab){
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',['text','row'][i]===tab));
+  $('panel-text').classList.toggle('visible',tab==='text');
+  $('panel-row').classList.toggle('visible',tab==='row');
+}
+
+// ============================================================
+// SHUFFLE & SEARCH
+// ============================================================
+function toggleShuffle(){
+  shuffleMode=!shuffleMode;
+  if(shuffleMode){
+    const ids=cards.filter(c=>!activeCat||c.category===activeCat).map(c=>c.id);
+    for(let i=ids.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]];}
+    shuffleOrder=ids;
+    showToast('🔀 สุ่มลำดับแล้ว');
+  } else {
+    shuffleOrder=[];
+    showToast('📋 กลับลำดับเดิม');
+  }
+  const btn=$('shuffleBtn');
+  btn.classList.toggle('active',shuffleMode);
+  btn.textContent=shuffleMode?'🔀 สุ่มอยู่':'🔀 สุ่ม';
+  currentIdx=0;isFlipped=false;
+  $('flashcard').classList.remove('flipped');
+  invalidateView();renderCard();renderList();
+}
+
+let _searchDebounce=null;
+function onSearch(q){
+  clearTimeout(_searchDebounce);
+  _searchDebounce=setTimeout(()=>{
+    searchQuery=q;currentIdx=0;
+    invalidateView();renderCard();renderList();
+  },120);
+}
+
+function editCurrentCard(){const v=viewCards();if(!v.length)return;openEdit(v[currentIdx].id);}
+
+// Touch swipe
+(()=>{
+  let sx=0,sy=0;
+  const fc=$('flashcard');
+  if(!fc)return;  if(!fc)return;
+  fc.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY;},{passive:true});
+  fc.addEventListener('touchend',e=>{
+    const dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy;
+    if(Math.abs(dx)>Math.abs(dy)&&Math.abs(dx)>40){dx<0?nextCard():prevCard();}
+  },{passive:true});
+})();
+
+// ============================================================
+// VOICE SETTINGS
+// ============================================================
+function toggleVoicePanel(){
+  $('voicePanel').classList.toggle('open');
+  $('voiceSettingsBtn').classList.toggle('active',$('voicePanel').classList.contains('open'));
+  if($('voicePanel').classList.contains('open'))loadVoices();
+}
+function loadVoices(){
+  if(!('speechSynthesis' in window))return;
+  const go=()=>{
+    allVoices=speechSynthesis.getVoices();
+    // Auto-set default EN voice to Google UK English Female if not set yet
+    if(!voicePrefs.en){
+      const preferred=['Google UK English Female','Google UK English','Microsoft Hazel','Google US English'];
+      for(const name of preferred){
+        if(allVoices.find(v=>v.name===name)){
+          voicePrefs.en=name;
+          lsSet(LS_VOICE,voicePrefs);
+          break;
+        }
+      }
+    }
+    renderVoiceList();
+  };
+  speechSynthesis.onvoiceschanged=go;go();
+}
+function renderVoiceList(){
+  const lang=$('vpLangFilter').value;
+  const pfx=langCodes[lang].substring(0,2).toLowerCase();
+  const filtered=allVoices.filter(v=>v.lang.toLowerCase().startsWith(pfx));
+  if(!filtered.length){$('voiceList').innerHTML=`<div style="color:var(--muted);font-size:.79rem;padding:8px;line-height:1.5;">ไม่พบเสียงในภาษานี้<br>ตรวจสอบการตั้งค่าเสียงใน OS</div>`;return;}
+  const frag=document.createDocumentFragment();
+  filtered.forEach(v=>{
+    const el=document.createElement('div');
+    el.className='vp-voice-item'+(voicePrefs[lang]===v.name?' active':'');
+    el.dataset.voice=v.name; el.dataset.lang=lang;
+    const g=/(female|woman|kyoko|samantha|karen|fiona|alice|moira|tessa|paulina|ting)/i.test(v.name)?'♀':'♂';
+    el.innerHTML=`<span class="vp-voice-name">${g} ${esc(v.name)}</span><span class="vp-voice-lang">${v.lang}</span>`;
+    frag.appendChild(el);
+  });
+  $('voiceList').innerHTML='';
+  $('voiceList').appendChild(frag);
+  // event delegation
+  $('voiceList').onclick=e=>{
+    const item=e.target.closest('.vp-voice-item');if(!item)return;
+    const lg=item.dataset.lang, nm=item.dataset.voice;
+    voicePrefs[lg]=nm; lsSet(LS_VOICE,voicePrefs);
+    $('voiceList').querySelectorAll('.vp-voice-item').forEach(el=>el.classList.toggle('active',el===item));
+    updateVpInfo(lg); showToast(`🎙 ${nm.slice(0,26)}`);
+  };
+  updateVpInfo(lang);
+}
+function updateVpInfo(lang){
+  const ch=voicePrefs[lang];
+  $('vpSelectedInfo').innerHTML=ch?`เสียงที่เลือก (${langNames[lang]}): <span style="color:var(--accent4);">${esc(ch)}</span>`:`ยังไม่ได้เลือกเสียงสำหรับ ${langNames[lang]}`;
+}
+function onSpeedInput(){$('speedVal').textContent=parseFloat($('speedSlider').value).toFixed(2)+'×';}
+function onPitchInput(){$('pitchVal').textContent=parseFloat($('pitchSlider').value).toFixed(2)+'×';}
+function resetVoiceSettings(){
+  $('speedSlider').value=0.85;$('pitchSlider').value=1;
+  onSpeedInput();onPitchInput();showToast('↺ รีเซ็ตค่าเสียงแล้ว');
+}
+function testVoice(){
+  const lang=$('vpLangFilter').value;
+  doSpeak({th:'สวัสดีครับ ทดสอบเสียง',en:'Hello, this is a voice test.',ja:'こんにちは、音声テストです。'}[lang],lang);
+}
+function buildUtt(word,lang){
+  if(!('speechSynthesis' in window))return null;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(word.replace(/\(.*?\)/g,'').trim());
+  u.lang=langCodes[lang];
+  u.rate=parseFloat($('speedSlider').value)||0.85;
+  u.pitch=parseFloat($('pitchSlider').value)||1;
+  const cn=voicePrefs[lang];
+  if(cn&&allVoices.length){const v=allVoices.find(v=>v.name===cn);if(v)u.voice=v;}
+  return u;
+}
+function doSpeak(word,lang){const u=buildUtt(word,lang);if(u)speechSynthesis.speak(u);}
+function speakCard(){
+  const v=viewCards();if(!v.length)return;
+  const u=buildUtt(v[currentIdx][currentLang]||'',currentLang);
+  if(!u){showToast('เบราว์เซอร์ไม่รองรับ TTS');return;}
+  $('speakBtn').classList.add('speaking');
+  u.onend=u.onerror=()=>$('speakBtn').classList.remove('speaking');
+  speechSynthesis.speak(u);
+}
+
+// ============================================================
+// CATEGORIES
+// ============================================================
+function refreshCats(){
+  const fromCards=[...new Set(cards.map(c=>c.category).filter(Boolean))];
+  fromCards.forEach(c=>{if(!categories.includes(c))categories.push(c);});
+  lsSet(LS_CATS,categories);
+  rebuildMaps();
+  renderCatList();populateCatSelects();
+}
+
+function renderCatList(){
+  const all=[{name:null,label:'🗂 ทั้งหมด'}].concat(categories.map(c=>({name:c,label:c})));
+  const frag=document.createDocumentFragment();
+  all.forEach(({name,label})=>{
+    const el=document.createElement('div');
+    el.className='cat-item'+(activeCat===name?' active':'');
+    el.dataset.cat=name===null?'__all__':name;
+    const count=catCounts.get(name)||0;
+    el.innerHTML=`<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(label)}</span><span class="cat-count">${count}</span>`
+      +(name?`<span class="cat-del" data-delcat="${esc(name)}">✕</span>`:'');
+    frag.appendChild(el);
+  });
+  $('catList').innerHTML='';
+  $('catList').appendChild(frag);
+  $('catList').onclick=e=>{
+    const del=e.target.closest('.cat-del');
+    if(del){e.stopPropagation();deleteCategory(e,del.dataset.delcat);return;}
+    const item=e.target.closest('.cat-item');
+    if(item){const v=item.dataset.cat;selectCat(v==='__all__'?null:v);}
+  };
+}
+
+// Build options string once, reuse across all selects
+function _buildCatOpts(placeholder){
+  return `<option value="">${placeholder}</option>`+categories.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
+}
+function populateCatSelects(){
+  const nocat=_buildCatOpts('— ไม่ระบุหมวด —');
+  const pickcat=_buildCatOpts('— เลือกหมวด —');
+  $('textCatSelect').innerHTML=nocat;
+  $('rowCatSelect').innerHTML=nocat;
+  $('editCat').innerHTML=nocat;
+  $('msCatPick').innerHTML=pickcat;
+  const allOpt=`<option value="">🗂 ทั้งหมด</option>`+categories.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
+  $('mobileCatSelect').innerHTML=allOpt;
+  $('mobileCatSelect').value=activeCat||'';
+}
+
+function _syncAddDropdowns(name){
+  $('textCatSelect').value=name||'';
+  $('rowCatSelect').value=name||'';
+  $('mobileCatSelect').value=name||'';
+}
+
+function selectCat(name){
+  activeCat=name;currentIdx=0;
+  searchQuery='';$('searchInput').value='';
+  if(shuffleMode){
+    const ids=cards.filter(c=>!name||c.category===name).map(c=>c.id);
+    for(let i=ids.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]];}
+    shuffleOrder=ids;
+  }
+  invalidateView();
+  renderCatList();renderCard();renderList();
+  _syncAddDropdowns(name);
+}
+
+function _doAddCategory(name){
+  if(!name)return false;
+  if(!categories.includes(name)){categories.push(name);lsSet(LS_CATS,categories);}
+  activeCat=name;currentIdx=0;
+  invalidateView();
+  rebuildMaps();renderCatList();populateCatSelects();
+  _syncAddDropdowns(name);
+  renderCard();renderList();
+  showToast(`📂 เพิ่มและเลือกหมวด "${name}"`);
+  return true;
+}
+function addCategory(){const inp=$('newCatInput');const n=inp.value.trim();if(_doAddCategory(n))inp.value='';}
+function addCategoryMobile(){const inp=$('newCatInputMobile');const n=inp.value.trim();if(_doAddCategory(n))inp.value='';}
+
+function deleteCategory(e,name){
+  e.stopPropagation();
+  if(!confirm(`ลบหมวด "${name}"?`))return;
+  categories=categories.filter(c=>c!==name);
+  cards.forEach(c=>{if(c.category===name)c.category='';});
+  scheduleSave();lsSet(LS_CATS,categories);
+  if(activeCat===name)activeCat=null;
+  invalidateView();rebuildMaps();
+  renderCatList();populateCatSelects();renderList();
+  showToast(`🗑 ลบหมวด "${name}" แล้ว`);
+}
+
+// ============================================================
+// MULTI-SELECT
+// ============================================================
+function toggleSelectMode(){
+  selectMode=!selectMode;selectedIds.clear();
+  $('msToolbar').classList.toggle('visible',selectMode);
+  $('selectModeBtn').classList.toggle('active',selectMode);
+  $('selectModeBtn').textContent=selectMode?'☑ กำลังเลือก':'☑ เลือกหลายคำ';
+  updateMsInfo();renderList();
+}
+function selectAll(){viewCards().forEach(c=>selectedIds.add(c.id));updateMsInfo();renderList();}
+function selectNone(){selectedIds.clear();updateMsInfo();renderList();}
+function toggleCardSelect(id){
+  selectedIds.has(id)?selectedIds.delete(id):selectedIds.add(id);
+  updateMsInfo();
+  // Surgical DOM update — no full re-render
+  const item=document.querySelector(`[data-cid="${id}"]`);
+  if(item){
+    const sel=selectedIds.has(id);
+    item.classList.toggle('selected',sel);
+    const cb=item.querySelector('.card-cb');
+    if(cb){cb.classList.toggle('checked',sel);cb.textContent=sel?'✓':'';}
+  }
+}
+function updateMsInfo(){$('msInfo').textContent=`เลือก ${selectedIds.size} คำ`;}
+
+function deleteSelected(){
+  if(!selectedIds.size){showToast('ยังไม่ได้เลือกคำศัพท์');return;}
+  if(!confirm(`ลบ ${selectedIds.size} คำที่เลือกทั้งหมด?`))return;
+  const count=selectedIds.size;
+  cards=cards.filter(c=>!selectedIds.has(c.id));
+  scheduleSave();
+  selectedIds.clear();updateMsInfo();
+  selectMode=false;
+  $('msToolbar').classList.remove('visible');
+  $('selectModeBtn').classList.remove('active');
+  $('selectModeBtn').textContent='☑ เลือกหลายคำ';
+  invalidateView();rebuildMaps();refreshCats();renderAll();
+  showToast(`🗑️ ลบ ${count} คำสำเร็จ`);
+}
+
+function assignCategory(){
+  const cat=$('msCatPick').value;
+  if(!cat){showToast('กรุณาเลือกหมวดหมู่ก่อน');return;}
+  if(!selectedIds.size){showToast('ยังไม่ได้เลือกคำศัพท์');return;}
+  // O(1) lookup via map
+  selectedIds.forEach(id=>{const c=cardById.get(id);if(c)c.category=cat;});
+  scheduleSave();
+  showToast(`✦ กำหนดหมวด "${cat}" ให้ ${selectedIds.size} คำสำเร็จ`);
+  selectedIds.clear();updateMsInfo();
+  invalidateView();rebuildMaps();renderAll();renderCatList();
+}
+
+// ============================================================
+// BULK TEXT IMPORT
+// ============================================================
+function parseBulkText(text){
+  const results=[];
+  for(let raw of text.split('\n')){
+    let line=raw.trim();if(!line)continue;
+    line=line.replace(/^\d+[\.\)\-\s]+/,'').trim();if(!line)continue;
+    let parts=line.split('\t').map(p=>p.trim()).filter(Boolean);
+    if(parts.length<2)parts=line.split(/\s{2,}/).map(p=>p.trim()).filter(Boolean);
+    if(parts.length<2){
+      const thai=line.match(/[\u0E00-\u0E7F]+(?:\s[\u0E00-\u0E7F]+)*/g)||[];
+      const eng=line.match(/[A-Za-z]+(?:\s[A-Za-z]+)*/g)||[];
+      const kanji=line.match(/[\u3000-\u9FFF\uF900-\uFAFF\u3041-\u30FF]+/g)||[];
+      parts=[thai[0]||'',eng[0]||'',kanji[0]||''].filter(Boolean);
+    }
+    if(!parts.length)continue;
+    results.push({th:parts[0]||'',en:parts[1]||'',ja:parts[2]||''});
+  }
+  return results;
+}
+function importText(){
+  const text=$('bulkText').value.trim();
+  if(!text){showToast('กรุณาวางข้อความก่อน');return;}
+  const category=$('textCatSelect').value;
+  const parsed=parseBulkText(text);
+  if(!parsed.length){showToast('ไม่พบคำศัพท์ที่แยกได้');return;}
+  parsed.forEach(item=>{
+    const c={id:nextId(),th:item.th,en:item.en,ja:item.ja,category};
+    cards.push(c);cardById.set(c.id,c);
+  });
+  scheduleSave();
+  $('bulkText').value='';
+  invalidateView();refreshCats();renderAll();
+  showToast(`✦ นำเข้า ${parsed.length} คำศัพท์สำเร็จ`);
+}
+
+// ============================================================
+// BULK ROWS + AI TRANSLATE
+// ============================================================
+function createRow(focus=false){
+  rowCount++;const id=rowCount;
+  const row=document.createElement('div');
+  row.className='bulk-row';row.id=`row-${id}`;
+  // Use createElement for inputs to avoid innerHTML parse overhead
+  row.innerHTML=`
+    <div class="input-cell" id="cth-${id}"><input placeholder="ภาษาไทย..." autocomplete="off"/><div class="autocomplete-list" id="ac-th-${id}"></div></div>
+    <div class="input-cell en-cell" id="cen-${id}"><input placeholder="English (หลัก) ✦" autocomplete="off"/><div class="autocomplete-list" id="ac-en-${id}"></div></div>
+    <div class="input-cell" id="cja-${id}"><input placeholder="日本語..." class="ja" autocomplete="off"/><div class="autocomplete-list" id="ac-ja-${id}"></div></div>
+    <button class="btn-tr-row" id="trBtn-${id}" title="แปล EN→TH+JA"><span>🤖</span></button>
+    <button class="btn-row-remove">✕</button>`;
+  // Attach events programmatically (no inline strings = no repeated parse)
+  const inputs=row.querySelectorAll('input');
+  const langs=['th','en','ja'];
+  inputs.forEach((inp,i)=>{
+    const lg=langs[i];
+    inp.addEventListener('input',()=>buildAC(id,lg,inp.value.trim()));
+    inp.addEventListener('focus',()=>{clearTimeout(acTimers[`${id}-${lg}`]);buildAC(id,lg,inp.value.trim());});
+    inp.addEventListener('blur',()=>{
+      acTimers[`${id}-${lg}`]=setTimeout(()=>{const ac=$(`ac-${lg}-${id}`);if(ac)ac.classList.remove('visible');},200);
+      if(lg==='en')scheduleAutoTranslate(id);
+    });
+    inp.addEventListener('keydown',e=>onKD(e,id,lg));
+  });
+  row.querySelector('.btn-tr-row').addEventListener('click',()=>translateRow(id));
+  row.querySelector('.btn-row-remove').addEventListener('click',()=>removeRow(id));
+  $('bulkRows').appendChild(row);
+  if(focus)setTimeout(()=>inputs[1]?.focus(),50);
+  return id;
+}
+function addBulkRow(){createRow(true);}
+function removeRow(id){
+  $(`row-${id}`)?.remove();
+  if(!$('bulkRows').children.length)createRow(false);
+}
+function scheduleAutoTranslate(id){
+  clearTimeout(translateTimers[id]);
+  translateTimers[id]=setTimeout(()=>translateRow(id,true),800);
+}
+async function translateRow(id,auto=false){
+  const row=$(`row-${id}`);if(!row)return;
+  const inputs=[...row.querySelectorAll('input')];
+  const enVal=inputs[1].value.trim();if(!enVal)return;
+  const thFilled=inputs[0].value.trim(), jaFilled=inputs[2].value.trim();
+  if(auto&&thFilled&&jaFilled)return;
+  const btn=$(`trBtn-${id}`);if(btn)btn.classList.add('loading');
+  try{
+    const [thRes,jaRes]=await Promise.all([
+      (!thFilled||!auto)?myMemory(enVal,'en','th'):Promise.resolve(null),
+      (!jaFilled||!auto)?myMemory(enVal,'en','ja'):Promise.resolve(null),
+    ]);
+    if(thRes&&!inputs[0].value.trim()){inputs[0].value=thRes;flash(inputs[0]);}
+    if(jaRes&&!inputs[2].value.trim()){inputs[2].value=jaRes;flash(inputs[2]);}
+    if(!auto)showToast('✦ แปลสำเร็จ');
+  }catch(e){if(!auto)showToast('❌ แปลไม่สำเร็จ');}
+  finally{if(btn)btn.classList.remove('loading');}
+}
+async function myMemory(text,from,to){
+  const lm={th:'th-TH',en:'en-US',ja:'ja-JP'};
+  const url=`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${lm[from]}|${lm[to]}`;
+  const data=await fetch(url).then(r=>r.json());
+  const t=(data?.responseData?.translatedText||'').trim();
+  return(!t||t.toLowerCase()===text.toLowerCase())?null:t;
+}
+function flash(el){el.classList.add('auto-filled');setTimeout(()=>el.classList.remove('auto-filled'),2500);}
+async function translateAllRows(){
+  const withEn=[...$('bulkRows').querySelectorAll('.bulk-row')].filter(r=>r.querySelectorAll('input')[1].value.trim());
+  if(!withEn.length){showToast('ยังไม่มีคำ EN ที่จะแปล');return;}
+  showToast(`🤖 กำลังแปล ${withEn.length} แถว...`);
+  for(const row of withEn)await translateRow(+row.id.replace('row-',''),false);
+  showToast(`✦ แปลครบ ${withEn.length} แถวแล้ว`);
+}
+function saveAllRows(){
+  const category=$('rowCatSelect').value;
+  let added=0;
+  $('bulkRows').querySelectorAll('.bulk-row').forEach(row=>{
+    const [th,en,ja]=[...row.querySelectorAll('input')].map(i=>i.value.trim());
+    if(!th&&!en&&!ja)return;
+    const c={id:nextId(),th,en,ja,category};
+    cards.push(c);cardById.set(c.id,c);
+    added++;
+  });
+  if(!added){showToast('กรุณากรอกข้อมูลอย่างน้อย 1 แถว');return;}
+  scheduleSave();
+  $('bulkRows').innerHTML='';rowCount=0;createRow(false);
+  invalidateView();refreshCats();renderAll();
+  currentIdx=Math.max(0,viewCards().length-1);
+  renderCard();
+  showToast(`✦ เพิ่ม ${added} คำศัพท์สำเร็จ`);
+}
+
+// ============================================================
+// AUTOCOMPLETE — Datamuse (EN only)
+// ============================================================
+async function buildAC(id,lang,q){
+  const ac=$(`ac-${lang}-${id}`);if(!ac)return;
+  if(!q){ac.classList.remove('visible');return;}
+  if(lang!=='en'){ac.classList.remove('visible');return;}
+  ac.innerHTML=`<div class="ac-loading">กำลังค้นหา "${esc(q)}"…</div>`;
+  ac.classList.add('visible');ac._results=[];
+  try{
+    const ck=`dm-${q.toLowerCase()}`;
+    let results=acCache[ck];
+    if(!results){
+      const data=await fetch(`https://api.datamuse.com/words?sp=${encodeURIComponent(q)}*&md=d&max=8`).then(r=>r.json()).catch(()=>[]);
+      results=data.map(w=>({en:w.word.charAt(0).toUpperCase()+w.word.slice(1),def:(w.defs&&w.defs[0])?w.defs[0].replace(/^[a-z]\t/,''):''}));
+      acCache[ck]=results;
+    }
+    if(!results.length){ac.innerHTML=`<div class="ac-loading" style="animation:none">ไม่พบคำที่ตรงกัน</div>`;return;}
+    ac._results=results;
+    const frag=document.createDocumentFragment();
+    const sec=document.createElement('div');sec.className='ac-section';sec.textContent='💡 คำแนะนำ';frag.appendChild(sec);
+    results.forEach((d,i)=>{
+      const el=document.createElement('div');el.className='ac-item';el.dataset.idx=i;
+      const qi=d.en.toLowerCase().indexOf(q.toLowerCase());
+      const hl=qi<0?esc(d.en):esc(d.en.slice(0,qi))+'<mark>'+esc(d.en.slice(qi,qi+q.length))+'</mark>'+esc(d.en.slice(qi+q.length));
+      el.innerHTML=`<span class="ac-main">${hl}</span>`+(d.def?`<span class="ac-sub">📖 ${esc(d.def)}</span>`:'');
+      frag.appendChild(el);
+    });
+    ac.innerHTML='';ac.appendChild(frag);
+    // delegation
+    ac.onmousedown=e=>{
+      const item=e.target.closest('.ac-item');if(!item)return;
+      e.preventDefault();
+      const d=ac._results[+item.dataset.idx];if(!d)return;
+      const row=$(`row-${id}`);if(!row)return;
+      row.querySelectorAll('input')[1].value=d.en||'';
+      ['th','en','ja'].forEach(l=>{const a=$(`ac-${l}-${id}`);if(a)a.classList.remove('visible');});
+      setTimeout(()=>scheduleAutoTranslate(id),100);
+    };
+    ac.onmouseover=e=>{
+      const item=e.target.closest('.ac-item');if(!item)return;
+      ac.querySelectorAll('.ac-item').forEach(el=>el.classList.toggle('focused',el===item));
+    };
+    ac.classList.add('visible');
+  }catch(e){ac.classList.remove('visible');}
+}
+function onKD(e,id,lang){
+  const ac=$(`ac-${lang}-${id}`);if(!ac||!ac.classList.contains('visible'))return;
+  const items=[...ac.querySelectorAll('.ac-item')];const fi=ac.querySelector('.ac-item.focused');let idx=items.indexOf(fi);
+  if(e.key==='ArrowDown'){e.preventDefault();idx=(idx+1)%items.length;items.forEach(i=>i.classList.remove('focused'));items[idx]?.classList.add('focused');}
+  else if(e.key==='ArrowUp'){e.preventDefault();idx=(idx-1+items.length)%items.length;items.forEach(i=>i.classList.remove('focused'));items[idx]?.classList.add('focused');}
+  else if((e.key==='Enter'||e.key==='Tab')&&fi){e.preventDefault();fi.dispatchEvent(new MouseEvent('mousedown',{bubbles:true}));}
+  else if(e.key==='Escape'){ac.classList.remove('visible');}
+}
+
+// ============================================================
+// EXPORT / IMPORT
+// ============================================================
+function exportData(){
+  const blob=new Blob([JSON.stringify({cards,categories},null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`wordcard_backup_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();URL.revokeObjectURL(a.href);
+  showToast('⬇ Export สำเร็จ');
+}
+function importData(event){
+  const file=event.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try{
+      const data=JSON.parse(e.target.result);
+      if(Array.isArray(data.cards)){cards=data.cards;lsSet(LS_CARDS,cards);_maxId=cards.reduce((m,c)=>Math.max(m,c.id),0);}
+      if(Array.isArray(data.categories)){categories=data.categories;lsSet(LS_CATS,categories);}
+      invalidateView();rebuildMaps();refreshCats();renderAll();
+      showToast(`⬆ Import สำเร็จ ${cards.length} คำ`);
+    }catch(err){showToast('❌ ไฟล์ไม่ถูกต้อง');}
+  };
+  reader.readAsText(file);event.target.value='';
+}
+
+// ============================================================
+// RENDER — uses requestAnimationFrame for smooth updates
+// ============================================================
+let _rafCard=null,_rafList=null;
+function renderAll(){renderCard();renderList();}
+
+function renderCard(){
+  if(_rafCard)return; // coalesce rapid calls into one frame
+  _rafCard=requestAnimationFrame(()=>{
+    _rafCard=null;
+    const view=viewCards();
+    if(!view.length){
+      $('frontWord').textContent='— ไม่มีคำศัพท์ —';
+      $('backWord1').textContent='';$('backWord2').textContent='';
+      $('cardCounter').textContent='0 / 0';$('cardCounter2').textContent='';
+      $('progressFill').style.width='0%';$('frontCatTag').style.display='none';
+      if($('cardEditBtn'))$('cardEditBtn').style.display='none';
+      return;
+    }
+    if(currentIdx>=view.length)currentIdx=0;
+    const card=view[currentIdx];
+    const [l0,l1,l2]=langOrders[currentLang];
+    $('frontBadge').textContent=langNames[l0];
+    $('frontWord').textContent=card[l0]||'—';
+    $('frontWord').className='card-word'+(l0==='ja'?' ja':'');
+    $('backWord1').textContent=card[l1]||'';
+    $('backWord1').className='card-word'+(l1==='ja'?' ja':'');
+    $('backWord2').textContent=card[l2]||'';
+    $('backWord2').className='card-word'+(l2==='ja'?' ja':'');
+    $('frontCatTag').textContent=card.category||'';
+    $('frontCatTag').style.display=card.category?'':'none';
+    if($('cardEditBtn'))$('cardEditBtn').style.display='';
+    const counter=`${currentIdx+1} / ${view.length}`;
+    $('cardCounter').textContent=counter;$('cardCounter2').textContent=counter;
+    $('progressFill').style.width=`${((currentIdx+1)/view.length)*100}%`;
+  });
+}
+
+function hlSearch(s){
+  if(!searchQuery||!s)return esc(s)||'—';
+  const i=s.toLowerCase().indexOf(searchQuery.toLowerCase());
+  if(i<0)return esc(s);
+  return esc(s.slice(0,i))+'<mark>'+esc(s.slice(i,i+searchQuery.length))+'</mark>'+esc(s.slice(i+searchQuery.length));
+}
+
+function renderList(){
+  if(_rafList)return;
+  _rafList=requestAnimationFrame(()=>{
+    _rafList=null;
+    const view=viewCards();
+    $('listCount').textContent=view.length;
+    if(!view.length){$('cardList').innerHTML=`<div class="empty-state"><div class="icon">📭</div><p>ยังไม่มีคำศัพท์ในหมวดนี้</p></div>`;return;}
+    // Build with DocumentFragment for single reflow
+    const frag=document.createDocumentFragment();
+    view.forEach(c=>{
+      const sel=selectedIds.has(c.id);
+      const el=document.createElement('div');
+      el.className='card-item'+(sel?' selected':'');
+      el.dataset.cid=c.id;
+      if(selectMode)el.onclick=()=>toggleCardSelect(c.id);
+      el.innerHTML=(selectMode?`<div class="card-cb${sel?' checked':''}">${sel?'✓':''}</div>`:'')
+        +`<div class="card-item-words">`
+        +`<div class="word-chip"><span class="lbl">TH</span><span class="val">${hlSearch(c.th)||'—'}</span></div>`
+        +`<div class="word-chip"><span class="lbl">EN</span><span class="val">${hlSearch(c.en)||'—'}</span></div>`
+        +`<div class="word-chip ja"><span class="lbl">JA</span><span class="val">${hlSearch(c.ja)||'—'}</span></div>`
+        +(c.category?`<span class="cat-tag">📂 ${esc(c.category)}</span>`:'')+`</div>`
+        +(!selectMode?`<div class="card-actions"><button class="btn-icon btn-edit" data-id="${c.id}">✏️</button><button class="btn-icon btn-delete" data-id="${c.id}">🗑️</button></div>`:'');
+      frag.appendChild(el);
+    });
+    $('cardList').innerHTML='';
+    $('cardList').appendChild(frag);
+    // Single event delegation for all edit/delete buttons
+    $('cardList').onclick=e=>{
+      if(selectMode)return; // handled per-item above
+      const eb=e.target.closest('.btn-edit');if(eb){openEdit(+eb.dataset.id);return;}
+      const db=e.target.closest('.btn-delete');if(db){deleteCard(+db.dataset.id);return;}
+    };
+  });
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+const _langBtns=[...document.querySelectorAll('.lang-btn')];
+function setLang(lang){
+  currentLang=lang;
+  _langBtns.forEach(b=>b.classList.toggle('active',b.dataset.lang===lang));
+  $('vpLangFilter').value=lang;renderVoiceList();
+  isFlipped=false;$('flashcard').classList.remove('flipped');
+  invalidateView();renderCard();
+}
+function flipCard(){isFlipped=!isFlipped;$('flashcard').classList.toggle('flipped',isFlipped);}
+function _navigate(dir){
+  const v=viewCards();if(!v.length)return;
+  currentIdx=(currentIdx+dir+v.length)%v.length;
+  isFlipped=false;$('flashcard').classList.remove('flipped');renderCard();
+}
+function nextCard(){_navigate(1);}
+function prevCard(){_navigate(-1);}
+
+// ============================================================
+// EDIT / DELETE
+// ============================================================
+function openEdit(id){
+  const c=cardById.get(id);if(!c)return;
+  $('editId').value=id;
+  $('editTh').value=c.th||'';$('editEn').value=c.en||'';$('editJa').value=c.ja||'';
+  populateCatSelects();
+  $('editCat').value=c.category||'';
+  $('editModal').classList.add('open');
+}
+function closeModal(){$('editModal').classList.remove('open');}
+function saveEdit(){
+  const id=+$('editId').value;
+  const c=cardById.get(id);if(!c)return;
+  c.th=$('editTh').value.trim();c.en=$('editEn').value.trim();
+  c.ja=$('editJa').value.trim();c.category=$('editCat').value;
+  scheduleSave();
+  closeModal();
+  invalidateView();rebuildMaps();renderAll();renderCatList();
+  showToast('✦ แก้ไขสำเร็จ');
+}
+function deleteCard(id){
+  if(!confirm('ลบคำศัพท์นี้?'))return;
+  cards=cards.filter(c=>c.id!==id);cardById.delete(id);
+  scheduleSave();
+  const v=viewCards();if(currentIdx>=v.length)currentIdx=Math.max(0,v.length-1);
+  invalidateView();rebuildMaps();renderAll();renderCatList();
+  showToast('🗑️ ลบแล้ว');
+}
+
+// ============================================================
+// TOAST
+// ============================================================
+let _toastTimer=null;
+function showToast(msg){
+  $('toast').textContent=msg;$('toast').classList.add('show');
+  clearTimeout(_toastTimer);
+  _toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2600);
+}
+
+// ============================================================
+// KEYBOARD
+// ============================================================
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'||e.target.tagName==='SELECT')return;
+  switch(e.key){
+    case 'ArrowRight':nextCard();break;
+    case 'ArrowLeft':prevCard();break;
+    case ' ':e.preventDefault();flipCard();break;
+    case 's':case 'S':speakCard();break;
+    case 'r':case 'R':toggleShuffle();break;
+    default:if((e.ctrlKey||e.metaKey)&&e.key==='f'){e.preventDefault();$('searchInput')?.focus();}
+  }
+},{passive:false});
+$('editModal').addEventListener('click',function(e){if(e.target===this)closeModal();});
+
+// ============================================================
+// INIT
+// ============================================================
+function init(){
+  rebuildMaps();
+  renderAll();
+  refreshCats();
+  $('bulkRows').innerHTML='';rowCount=0;createRow(false);
+  setTimeout(loadVoices,800);
+}
+init();
+</script>
+</body>
+</html>
